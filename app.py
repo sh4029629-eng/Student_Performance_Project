@@ -1,9 +1,12 @@
-import matplotlib.pyplot as plt
 import streamlit as st
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
 
 model = joblib.load("student_model.pkl")
+
+grades = pd.read_csv("grades.csv")
+comparison = pd.read_csv("comparison.csv")
 
 st.set_page_config(page_title="Student Performance")
 
@@ -16,7 +19,6 @@ failures = st.number_input("Previous Failures", 0, 4, 0)
 g1 = st.number_input("First Grade", 0, 20, 12)
 g2 = st.number_input("Second Grade", 0, 20, 13)
 
-grades = pd.read_csv("grades.csv")
 if st.button("Predict"):
 
     input_data = pd.DataFrame([{
@@ -29,7 +31,9 @@ if st.button("Predict"):
 
     prediction = model.predict(input_data)[0]
 
-       st.subheader("Grade Distribution")
+    st.success(f"Predicted Final Grade: {prediction:.2f}/20")
+
+    st.subheader("Grade Distribution")
 
     fig, ax = plt.subplots()
 
@@ -47,10 +51,7 @@ if st.button("Predict"):
     ax.legend()
 
     st.pyplot(fig)
-   
-    st.success(f"Predicted Final Grade: {prediction:.2f}/20")
-    st.subheader("Model Comparison (Test MAE)")
 
-comparison = pd.read_csv("comparison.csv")
+st.subheader("Model Comparison (Test MAE)")
 
 st.table(comparison.round(3))
