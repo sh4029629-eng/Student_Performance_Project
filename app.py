@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import streamlit as st
 import pandas as pd
 import joblib
@@ -15,6 +16,7 @@ failures = st.number_input("Previous Failures", 0, 4, 0)
 g1 = st.number_input("First Grade", 0, 20, 12)
 g2 = st.number_input("Second Grade", 0, 20, 13)
 
+grades = pd.read_csv("grades.csv")
 if st.button("Predict"):
 
     input_data = pd.DataFrame([{
@@ -27,6 +29,25 @@ if st.button("Predict"):
 
     prediction = model.predict(input_data)[0]
 
+       st.subheader("Grade Distribution")
+
+    fig, ax = plt.subplots()
+
+    ax.hist(grades["G3"], bins=15, edgecolor="black")
+
+    ax.axvline(
+        prediction,
+        color="red",
+        linestyle="--",
+        label="Your Prediction"
+    )
+
+    ax.set_xlabel("Final Grade")
+    ax.set_ylabel("Number of Students")
+    ax.legend()
+
+    st.pyplot(fig)
+   
     st.success(f"Predicted Final Grade: {prediction:.2f}/20")
     st.subheader("Model Comparison (Test MAE)")
 
